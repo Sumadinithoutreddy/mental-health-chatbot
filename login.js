@@ -11,7 +11,7 @@ async function login() {
     try {
 
         const response = await fetch(
-            "http://127.0.0.1:8000/auth/login",
+            "https://mindcare-ai-backend-1z32.onrender.com/auth/login",
             {
                 method: "POST",
                 headers: {
