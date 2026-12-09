@@ -1,12 +1,168 @@
 // ===============================
+// CONFIGURATION
+// ===============================
+
+const API_BASE_URL = "http://127.0.0.1:8000";
+
+const MAX_MESSAGE_LENGTH = 2000;
+
+let isBusy = false;
+
+const chatBox = document.getElementById("chat-box");
+
+const messageInput = document.getElementById("message");
+
+const welcomeTemplate =
+    chatBox.querySelector(".welcome-message").cloneNode(true);
+
+messageInput.maxLength = MAX_MESSAGE_LENGTH;
+
+
+// ===============================
 // GET CURRENT TIME
 // ===============================
 
 function getCurrentTime() {
+
     return new Date().toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit"
     });
+}
+
+
+// ===============================
+// GET AUTHENTICATION TOKEN
+// ===============================
+
+function getToken() {
+
+    const token = localStorage.getItem("token");
+
+    if (!token || token === "undefined" || token === "null") {
+
+        logout();
+
+        return null;
+    }
+
+    return token;
+}
+
+
+// ===============================
+// HANDLE EXPIRED SESSION
+// ===============================
+
+function handleExpiredSession(response) {
+
+    if (response.status === 401) {
+
+        alert("Your session has expired. Please login again.");
+
+        logout();
+
+        return true;
+    }
+
+    return false;
+}
+
+
+// ===============================
+// SCROLL CHAT
+// ===============================
+
+function scrollChat() {
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+
+// ===============================
+// SECURE MESSAGE RENDERING
+// ===============================
+
+function appendMessage(
+    type,
+    message,
+    emotion = null,
+    time = null
+) {
+
+    const messageDiv = document.createElement("div");
+
+    messageDiv.classList.add("message", type);
+
+    // Avatar
+
+    const avatar = document.createElement("span");
+
+    avatar.className =
+        type === "user" ? "user-avatar" : "bot-avatar";
+
+    avatar.textContent =
+        type === "user" ? "👤" : "🤖";
+
+    // Message content
+
+    const content = document.createElement("div");
+
+    const sender = document.createElement("b");
+
+    sender.textContent =
+        type === "user" ? "You" : "MindCare AI";
+
+    content.appendChild(sender);
+
+    content.appendChild(document.createElement("br"));
+
+    // Emotion
+
+    if (emotion !== null) {
+
+        const emotionText = document.createElement("small");
+
+        emotionText.textContent =
+            "Detected Emotion: " + emotion;
+
+        content.appendChild(emotionText);
+
+        content.appendChild(document.createElement("br"));
+    }
+
+    // Safe message text
+
+    const messageText = document.createElement("span");
+
+    messageText.textContent = String(message ?? "");
+
+    messageText.style.whiteSpace = "pre-wrap";
+
+    content.appendChild(messageText);
+
+    // Timestamp
+
+    if (time) {
+
+        const timeElement = document.createElement("small");
+
+        timeElement.className = "message-time";
+
+        timeElement.textContent = time;
+
+        content.appendChild(timeElement);
+    }
+
+    messageDiv.appendChild(avatar);
+
+    messageDiv.appendChild(content);
+
+    chatBox.appendChild(messageDiv);
+
+    scrollChat();
+
+    return messageDiv;
 }
 
 
@@ -16,84 +172,66 @@ function getCurrentTime() {
 
 async function sendMessage() {
 
-    const messageInput = document.getElementById("message");
-
-    // Get actual text from input
-    const message = messageInput.value.trim();
-
-    if (message === "") {
+    if (isBusy) {
         return;
     }
 
-    const chatBox = document.getElementById("chat-box");
+    const message = messageInput.value.trim();
 
-    const time = getCurrentTime();
+    if (!message) {
+        return;
+    }
 
+    if (message.length > MAX_MESSAGE_LENGTH) {
 
-    // ===============================
-    // USER MESSAGE
-    // ===============================
+        alert("Please enter a message below 2000 characters.");
 
-    const userMessage = document.createElement("div");
+        return;
+    }
 
-    userMessage.classList.add("message");
-    userMessage.classList.add("user");
+    const token = getToken();
 
-    userMessage.innerHTML =
-        '<span class="user-avatar">👤</span>' +
-        '<div>' +
-        '<b>You</b><br>' +
-        message +
-        '<br><small class="message-time">' +
-        time +
-        '</small>' +
-        '</div>';
+    if (!token) {
+        return;
+    }
 
-    chatBox.appendChild(userMessage);
+    isBusy = true;
 
+    const sendButton =
+        document.querySelector(".input-area button");
 
-    // Clear input
+    sendButton.disabled = true;
+
+    // Display user message
+
+    appendMessage(
+        "user",
+        message,
+        null,
+        getCurrentTime()
+    );
+
     messageInput.value = "";
 
+    // Typing indicator
 
-    // ===============================
-    // TYPING INDICATOR
-    // ===============================
-
-    const typingMessage = document.createElement("div");
-
-    typingMessage.classList.add("message");
-    typingMessage.classList.add("bot");
+    const typingMessage = appendMessage(
+        "bot",
+        "Thinking... ⏳"
+    );
 
     typingMessage.id = "typing-message";
-
-    typingMessage.innerHTML =
-        '<span class="bot-avatar">🤖</span>' +
-        '<div>' +
-        '<b>MindCare AI</b><br>' +
-        'Thinking... ⏳' +
-        '</div>';
-
-    chatBox.appendChild(typingMessage);
-
-    chatBox.scrollTop = chatBox.scrollHeight;
-
-
-    // ===============================
-    // SEND TO BACKEND
-    // ===============================
 
     try {
 
         const response = await fetch(
-            "http://127.0.0.1:8000/chat/analyze",
+            `${API_BASE_URL}/chat/analyze`,
             {
                 method: "POST",
 
                 headers: {
                     "Content-Type": "application/json",
-                    "Authorization":
-                        "Bearer " + localStorage.getItem("token")
+                    "Authorization": "Bearer " + token
                 },
 
                 body: JSON.stringify({
@@ -102,118 +240,55 @@ async function sendMessage() {
             }
         );
 
+        typingMessage.remove();
 
-        const data = await response.json();
-
-
-        // Remove typing indicator
-
-        const typing =
-            document.getElementById("typing-message");
-
-        if (typing) {
-            typing.remove();
+        if (handleExpiredSession(response)) {
+            return;
         }
-
-
-        // ===============================
-        // ERROR RESPONSE
-        // ===============================
 
         if (!response.ok) {
 
-            const errorMessage =
-                document.createElement("div");
-
-            errorMessage.classList.add("message");
-            errorMessage.classList.add("bot");
-
-            errorMessage.innerHTML =
-                '<span class="bot-avatar">🤖</span>' +
-                '<div>' +
-                '<b>MindCare AI</b><br>' +
-                'Sorry, I could not process your message.' +
-                '<br><small class="message-time">' +
-                getCurrentTime() +
-                '</small>' +
-                '</div>';
-
-            chatBox.appendChild(errorMessage);
-
-            chatBox.scrollTop =
-                chatBox.scrollHeight;
+            appendMessage(
+                "bot",
+                "Sorry, I could not process your message.",
+                null,
+                getCurrentTime()
+            );
 
             return;
         }
 
+        const data = await response.json();
 
-        // ===============================
-        // AI RESPONSE
-        // ===============================
+        appendMessage(
+            "bot",
+            data.reply || "No response received.",
+            data.emotion || "neutral",
+            getCurrentTime()
+        );
 
-        const botMessage =
-            document.createElement("div");
+    } catch (error) {
 
-        botMessage.classList.add("message");
-        botMessage.classList.add("bot");
+        typingMessage.remove();
 
-        botMessage.innerHTML =
-            '<span class="bot-avatar">🤖</span>' +
-            '<div>' +
-            '<b>MindCare AI</b><br>' +
-            '<small>Detected Emotion: ' +
-            data.emotion +
-            '</small><br>' +
-            data.reply +
-            '<br><small class="message-time">' +
-            getCurrentTime() +
-            '</small>' +
-            '</div>';
+        appendMessage(
+            "bot",
+            "Unable to connect. Please try again.",
+            null,
+            getCurrentTime()
+        );
 
-        chatBox.appendChild(botMessage);
+        console.error("Chat request failed.");
 
-        chatBox.scrollTop =
-            chatBox.scrollHeight;
+    } finally {
 
-    }
+        typingMessage.remove();
 
+        isBusy = false;
 
-    catch (error) {
+        sendButton.disabled = false;
 
-        // Remove typing indicator
-
-        const typing =
-            document.getElementById("typing-message");
-
-        if (typing) {
-            typing.remove();
-        }
-
-
-        // Show error message
-
-        const botMessage =
-            document.createElement("div");
-
-        botMessage.classList.add("message");
-        botMessage.classList.add("bot");
-
-        botMessage.innerHTML =
-            '<span class="bot-avatar">🤖</span>' +
-            '<div>' +
-            '<b>MindCare AI</b><br>' +
-            'Sorry, something went wrong. Please try again.' +
-            '<br><small class="message-time">' +
-            getCurrentTime() +
-            '</small>' +
-            '</div>';
-
-        chatBox.appendChild(botMessage);
-
-        console.error("Chat error:", error);
-
-        chatBox.scrollTop =
-            chatBox.scrollHeight;
+        messageInput.focus();
     }
 }
 
@@ -225,10 +300,12 @@ async function sendMessage() {
 function logout() {
 
     localStorage.removeItem("token");
+
     localStorage.removeItem("email");
+
     localStorage.removeItem("name");
 
-    window.location.href = "login.html";
+    window.location.replace("login.html");
 }
 
 
@@ -236,14 +313,16 @@ function logout() {
 // ENTER KEY
 // ===============================
 
-document.getElementById("message").addEventListener(
+messageInput.addEventListener(
     "keydown",
-    function(event) {
+    function (event) {
 
-        if (event.key === "Enter") {
+        if (event.key === "Enter" && !event.isComposing) {
+
+            event.preventDefault();
+
             sendMessage();
         }
-
     }
 );
 
@@ -254,114 +333,80 @@ document.getElementById("message").addEventListener(
 
 async function loadChatHistory() {
 
-    const token =
-        localStorage.getItem("token");
+    if (isBusy) {
+        return;
+    }
+
+    const token = getToken();
 
     if (!token) {
         return;
     }
 
+    isBusy = true;
+
     try {
 
         const response = await fetch(
-            "http://127.0.0.1:8000/chat/history",
+            `${API_BASE_URL}/chat/history`,
             {
                 method: "GET",
 
                 headers: {
-                    "Authorization":
-                        "Bearer " + token
-                }
+                    "Authorization": "Bearer " + token
+                },
+
+                cache: "no-store"
             }
         );
 
+        if (handleExpiredSession(response)) {
+            return;
+        }
 
         if (!response.ok) {
 
-            console.log(
-                "Unable to load chat history"
-            );
+            console.error("Unable to load chat history.");
 
             return;
         }
 
+        const history = await response.json();
 
-        const history =
-            await response.json();
+        if (!Array.isArray(history)) {
 
+            console.error("Invalid history response.");
 
-        const chatBox =
-            document.getElementById("chat-box");
+            return;
+        }
 
+        resetChatScreen();
 
-        history.reverse().forEach(function(chat) {
+        [...history].reverse().forEach(function (chat) {
 
-            // ===============================
-            // OLD USER MESSAGE
-            // ===============================
+            appendMessage(
+                "user",
+                chat.message
+            );
 
-            const userMessage =
-                document.createElement("div");
-
-            userMessage.classList.add("message");
-            userMessage.classList.add("user");
-
-            userMessage.innerHTML =
-                '<span class="user-avatar">👤</span>' +
-                '<div>' +
-                '<b>You</b><br>' +
-                chat.message +
-                '</div>';
-
-            chatBox.appendChild(userMessage);
-
-
-            // ===============================
-            // OLD AI MESSAGE
-            // ===============================
-
-            const botMessage =
-                document.createElement("div");
-
-            botMessage.classList.add("message");
-            botMessage.classList.add("bot");
-
-            botMessage.innerHTML =
-                '<span class="bot-avatar">🤖</span>' +
-                '<div>' +
-                '<b>MindCare AI</b><br>' +
-                '<small>Detected Emotion: ' +
-                chat.emotion +
-                '</small><br>' +
-                chat.reply +
-                '</div>';
-
-            chatBox.appendChild(botMessage);
-
+            appendMessage(
+                "bot",
+                chat.reply,
+                chat.emotion || "neutral"
+            );
         });
 
+        scrollChat();
 
-        chatBox.scrollTop =
-            chatBox.scrollHeight;
+    } catch (error) {
 
-    }
+        console.error("Chat history request failed.");
 
+    } finally {
 
-    catch (error) {
-
-        console.error(
-            "Chat history error:",
-            error
-        );
+        isBusy = false;
     }
 }
-
-
-// ===============================
-// LOAD HISTORY WHEN PAGE OPENS
-// ===============================
-
-loadChatHistory();
 
 
 // ===============================
@@ -370,12 +415,25 @@ loadChatHistory();
 
 function selectMood(mood) {
 
-    const messageInput =
-        document.getElementById("message");
+    if (isBusy) {
+        return;
+    }
 
     messageInput.value = mood;
 
     sendMessage();
+}
+
+
+// ===============================
+// RESET CHAT SCREEN
+// ===============================
+
+function resetChatScreen() {
+
+    chatBox.replaceChildren(
+        welcomeTemplate.cloneNode(true)
+    );
 }
 
 
@@ -385,50 +443,22 @@ function selectMood(mood) {
 
 function clearChat() {
 
-    const chatBox =
-        document.getElementById("chat-box");
+    if (isBusy) {
 
-    const confirmClear =
-        confirm(
-            "Clear the conversations from the screen?"
-        );
+        alert("Please wait for the current request to finish.");
+
+        return;
+    }
+
+    const confirmClear = confirm(
+        "Clear conversations from the screen? Saved history will not be deleted."
+    );
 
     if (!confirmClear) {
         return;
     }
 
-    chatBox.innerHTML = `
-        <div class="welcome-message">
-
-            <h2>🧠 Welcome to MindCare AI</h2>
-
-            <p>
-                I'm here to listen. How are you feeling today?
-            </p>
-
-            <div class="mood-buttons">
-
-                <button onclick="selectMood('I am feeling happy today.')">
-                    😊 Happy
-                </button>
-
-                <button onclick="selectMood('I am feeling sad today.')">
-                    😔 Sad
-                </button>
-
-                <button onclick="selectMood('I am feeling stressed today.')">
-                    😰 Stressed
-                </button>
-
-                <button onclick="selectMood('I am feeling angry today.')">
-                    😡 Angry
-                </button>
-
-            </div>
-
-        </div>
-    `;
-
+    resetChatScreen();
 }
 
 
@@ -438,71 +468,72 @@ function clearChat() {
 
 async function deleteHistory() {
 
-    const confirmDelete =
-        confirm(
-            "Are you sure you want to permanently delete your chat history?"
-        );
+    if (isBusy) {
+
+        alert("Please wait for the current request to finish.");
+
+        return;
+    }
+
+    const confirmDelete = confirm(
+        "Are you sure you want to permanently delete your chat history?"
+    );
 
     if (!confirmDelete) {
         return;
     }
 
+    const token = getToken();
 
-    const token =
-        localStorage.getItem("token");
+    if (!token) {
+        return;
+    }
 
+    isBusy = true;
 
     try {
 
         const response = await fetch(
-            "http://127.0.0.1:8000/chat/history",
+            `${API_BASE_URL}/chat/history`,
             {
                 method: "DELETE",
 
                 headers: {
-                    "Authorization":
-                        "Bearer " + token
+                    "Authorization": "Bearer " + token
                 }
             }
         );
 
-
-        const data =
-            await response.json();
-
+        if (handleExpiredSession(response)) {
+            return;
+        }
 
         if (response.ok) {
 
-            document.getElementById(
-                "chat-box"
-            ).innerHTML = "";
+            resetChatScreen();
 
-            alert(
-                "Chat history deleted successfully 🗑️"
-            );
+            alert("Chat history deleted successfully 🗑️");
 
-        }
-        else {
+        } else {
 
-            alert(
-                data.detail ||
-                "Unable to delete chat history."
-            );
-
+            alert("Unable to delete chat history.");
         }
 
-    }
+    } catch (error) {
 
+        console.error("Delete history request failed.");
 
-    catch (error) {
+        alert("Unable to connect to the server.");
 
-        console.error(
-            "Delete history error:",
-            error
-        );
+    } finally {
 
-        alert(
-            "Unable to connect to the server."
-        );
+        isBusy = false;
     }
 }
+
+
+// ===============================
+// LOAD HISTORY WHEN PAGE OPENS
+// ===============================
+
+loadChatHistory();

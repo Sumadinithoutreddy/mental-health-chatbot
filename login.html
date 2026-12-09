@@ -3,9 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>MindCare AI - Login</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login - MindCare AI</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -14,41 +16,55 @@
 
 <div class="container">
 
-    <div class="header">
-        <h1>🧠 MindCare AI</h1>
-        <p class="subtitle">Your Mental Wellness Companion</p>
-    </div>
+    <h1>🌿 MindCare AI</h1>
 
-    <div class="login-box">
+    <p style="color:#647c74; font-size:13px;">
+        Your Mental Wellness Companion
+    </p>
 
-        <h2>Welcome Back 👋</h2>
+    <hr style="border:0; border-top:1px solid #e0ebe5;">
 
-        <p class="login-text">
-            Login to continue your conversation
-        </p>
+    <h2>Welcome Back</h2>
 
-        <input
-            type="email"
-            id="email"
-            placeholder="Enter Email"
-        >
+    <p style="color:#647c74; font-size:14px;">
+        A little space for your peace of mind.
+    </p>
 
-        <input
-            type="password"
-            id="password"
-            placeholder="Enter Password"
-        >
+    <input
+        type="email"
+        id="email"
+        placeholder="Enter your email"
+        aria-label="Email"
+        autocomplete="email"
+        required
+    >
 
-        <button onclick="login()">
-            Login
-        </button>
+    <input
+        type="password"
+        id="password"
+        placeholder="Enter your password"
+        aria-label="Password"
+        autocomplete="current-password"
+        required
+    >
 
-        <p class="signup-text">
-            Don't have an account?
-            <a href="register.html">Sign Up</a>
-        </p>
+    <button onclick="login()">
+        Login
+    </button>
 
-    </div>
+    <p style="font-size:13px;">
+        Don't have an account?
+        <a href="register.html">Sign Up</a>
+    </p>
+
+    <p style="color:#647c74; font-size:12px;">
+        Your feelings matter. 🌱
+    </p>
+    <p style="text-align:center; margin-top:15px; font-size:13px;">
+    <a href="privacy.html" style="color:#168579;">
+        Privacy Notice
+    </a>
+</p>
 
 </div>
 

@@ -1,67 +1,79 @@
 <!DOCTYPE html>
-
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-```
-<title>MindCare AI - Register</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-<link rel="stylesheet" href="style.css">
-```
+    <title>Sign Up - MindCare AI</title>
 
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <div class="container">
 
-```
-<div class="header">
-    <h1>🧠 MindCare AI</h1>
-    <p class="subtitle">Your Mental Wellness Companion</p>
-</div>
+    <h1>🌿 MindCare AI</h1>
 
-<div class="login-box">
+    <p style="color:#647c74; font-size:13px;">
+        Your Mental Wellness Companion
+    </p>
 
-    <h2>Create Account 🌱</h2>
+    <hr style="border:0; border-top:1px solid #e0ebe5;">
 
-    <p class="login-text">
-        Create your account to begin your journey
+    <h2>Create Account</h2>
+
+    <p style="color:#647c74; font-size:14px;">
+        Begin your journey towards mental wellness.
     </p>
 
     <input
         type="text"
         id="name"
-        placeholder="Enter Name"
+        placeholder="Enter your full name"
+        aria-label="Full name"
+        autocomplete="name"
+        required
     >
 
     <input
         type="email"
         id="email"
-        placeholder="Enter Email"
+        placeholder="Enter your email"
+        aria-label="Email"
+        autocomplete="email"
+        required
     >
 
     <input
         type="password"
         id="password"
-        placeholder="Enter Password"
+        placeholder="Create your password"
+        aria-label="Password"
+        autocomplete="new-password"
+        required
     >
 
     <button onclick="register()">
-        Register
+        Create Account
     </button>
 
-    <p class="signup-text">
+    <p style="font-size:13px;">
         Already have an account?
         <a href="login.html">Login</a>
     </p>
 
-</div>
-```
-
+    <p style="color:#647c74; font-size:12px;">
+        Every small step matters. 🌱
+    </p>
+    <p style="text-align:center; margin-top:15px; font-size:13px;">
+    <a href="privacy.html" style="color:#168579;">
+        Privacy Notice
+    </a>
+</p>
 </div>
 
 <script src="auth.js"></script>

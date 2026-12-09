@@ -1,138 +1,163 @@
-from fastapi import APIRouter, Header, HTTPException
-
+from fastapi import APIRouter, Header, HTTPException, Depends
+from app.utils.rate_limiter import check_rate_limit
 from app.models.chat_model import ChatRequest
 from app.services.chat_service import detect_emotion
 from app.services.ai_service import get_ai_response
 from app.utils.security import decode_access_token
 from app.utils.database import chat_collection
 
-router = APIRouter(prefix="/chat", tags=["Chatbot"])
+router = APIRouter(
+    prefix="/chat",
+    tags=["Chatbot"]
+)
 
+
+# ===============================
+# VERIFY AUTHENTICATED USER
+# ===============================
+
+def get_current_user(authorization: str = Header(None)):
+
+    if not authorization:
+        raise HTTPException(
+            status_code=401,
+            detail="Authorization token missing"
+        )
+
+    scheme, _, token = authorization.partition(" ")
+
+    if scheme.lower() != "bearer" or not token.strip():
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid authorization format"
+        )
+
+    try:
+
+        payload = decode_access_token(token.strip())
+
+        email = payload.get("email")
+
+        if not isinstance(email, str) or not email.strip():
+            raise ValueError("Invalid user")
+
+        return email
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired token"
+        )
+
+
+# ===============================
+# ANALYZE CHAT
+# ===============================
 
 @router.post("/analyze")
 def analyze_chat(
     chat: ChatRequest,
-    authorization: str = Header(None)
+    email: str = Depends(get_current_user)
 ):
 
-    if not authorization:
+    message = chat.message.strip()
+
+    if not message or len(message) > 2000:
+
         raise HTTPException(
-            status_code=401,
-            detail="Authorization token missing"
+            status_code=422,
+            detail="Message must contain 1 to 2000 characters"
         )
 
-    token = authorization.replace("Bearer ", "")
+    # Rate limiting
+    check_rate_limit(
+        key=f"chat:{email}",
+        limit=10,
+        window=60
+    )
+
+    emotion = detect_emotion(message)
+
+    ai_reply = get_ai_response(message)
 
     try:
-        payload = decode_access_token(token)
-        email = payload.get("email")
 
-        if not email:
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid token"
-            )
-
-    except Exception:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid or expired token"
-        )
-
-    emotion = detect_emotion(chat.message)
-
-    ai_reply = get_ai_response(chat.message)
-
-    chat_collection.insert_one({
-        "email": email,
-        "message": chat.message,
-        "emotion": emotion,
-        "reply": ai_reply
-    })
-
-    return {
-        "message": chat.message,
-        "emotion": emotion,
-        "reply": ai_reply
-    }
-@router.get("/history")
-def get_chat_history(
-    authorization: str = Header(None)
-):
-
-    if not authorization:
-        raise HTTPException(
-            status_code=401,
-            detail="Authorization token missing"
-        )
-
-    token = authorization.replace("Bearer ", "")
-
-    try:
-        payload = decode_access_token(token)
-        email = payload.get("email")
-
-        if not email:
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid token"
-            )
-
-    except Exception:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid or expired token"
-        )
-
-    chats = chat_collection.find(
-        {"email": email}
-    ).sort("_id", -1)
-
-    history = []
-
-    for chat in chats:
-
-        history.append({
-            "message": chat["message"],
-            "emotion": chat["emotion"],
-            "reply": chat["reply"]
+        chat_collection.insert_one({
+            "email": email,
+            "message": message,
+            "emotion": emotion,
+            "reply": ai_reply
         })
 
-    return history
-@router.delete("/history")
-def delete_chat_history(
-    authorization: str = Header(None)
-):
-
-    if not authorization:
-        raise HTTPException(
-            status_code=401,
-            detail="Authorization token missing"
-        )
-
-    token = authorization.replace("Bearer ", "")
-
-    try:
-        payload = decode_access_token(token)
-        email = payload.get("email")
-
-        if not email:
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid token"
-            )
-
     except Exception:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid or expired token"
-        )
 
-    result = chat_collection.delete_many({
-        "email": email
-    })
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save conversation"
+        )
 
     return {
-        "message": "Chat history deleted successfully",
-        "deleted_count": result.deleted_count
+        "message": message,
+        "emotion": emotion,
+        "reply": ai_reply
     }
+
+# ===============================
+# GET CHAT HISTORY
+# ===============================
+
+@router.get("/history")
+def get_chat_history(
+    email: str = Depends(get_current_user)
+):
+
+    try:
+
+        chats = chat_collection.find(
+            {"email": email},
+            {
+                "_id": 0,
+                "message": 1,
+                "emotion": 1,
+                "reply": 1
+            }
+        ).sort("_id", -1)
+
+        return list(chats)
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to load chat history"
+        )
+
+
+# ===============================
+# DELETE CHAT HISTORY
+# ===============================
+
+@router.delete("/history")
+def delete_chat_history(
+    email: str = Depends(get_current_user)
+):
+
+    try:
+
+        result = chat_collection.delete_many({
+            "email": email
+        })
+
+        return {
+            "message": "Chat history deleted successfully",
+            "deleted_count": result.deleted_count
+        }
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to delete chat history"
+        )

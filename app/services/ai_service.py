@@ -11,17 +11,31 @@ def get_ai_response(user_message):
 
     url = "https://openrouter.ai/api/v1/chat/completions"
 
+    if not API_KEY:
+        print("OpenRouter API key is missing")
+        return "AI service is currently unavailable."
+
     headers = {
         "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json"
     }
 
     data = {
-        "model": "openai/gpt-3.5-turbo",
+        "model": "openrouter/free",
         "messages": [
             {
                 "role": "system",
-                "content": "You are a supportive mental health assistant."
+                "content": (
+                    "You are MindCare AI, a supportive "
+                    "mental wellness assistant. "
+                    "Respond with empathy and kindness. "
+                    "Use simple and encouraging language. "
+                    "Do not diagnose medical conditions "
+                    "or recommend medication. "
+                    "Encourage professional support when needed. "
+                    "If someone is in immediate danger, encourage "
+                    "contacting emergency services and a trusted person."
+                )
             },
             {
                 "role": "user",
@@ -30,18 +44,38 @@ def get_ai_response(user_message):
         ]
     }
 
-    response = requests.post(
-        url,
-        headers=headers,
-        json=data
-    )
+    try:
 
-    print("OpenRouter Status:", response.status_code)
-    print("OpenRouter Response:", response.text)
+        response = requests.post(
+            url,
+            headers=headers,
+            json=data,
+            timeout=60
+        )
 
-    result = response.json()
+        print("OpenRouter Status:", response.status_code)
 
-    if "choices" not in result:
-        return "AI service error: " + str(result)
+        if response.status_code != 200:
+            return (
+                "I'm having trouble connecting right now. "
+                "Please try again shortly."
+            )
 
-    return result["choices"][0]["message"]["content"]
+        result = response.json()
+
+        reply = result["choices"][0]["message"]["content"]
+
+        if not reply:
+            return "I'm unable to respond right now. Please try again."
+
+        return reply
+
+    except (requests.RequestException, ValueError,
+            KeyError, IndexError, TypeError) as error:
+
+        print("AI service error:", type(error).__name__)
+
+        return (
+            "Sorry, something went wrong. "
+            "Please try again later."
+        )

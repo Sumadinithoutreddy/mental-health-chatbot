@@ -1,98 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MindCare AI</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>MindCare AI - Your Wellness Companion</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
+<script>
+    const token = localStorage.getItem("token");
+
+    if (!token || token === "undefined" || token === "null") {
+        window.location.replace("login.html");
+    }
+</script>
 
 <div class="container">
 
+    <!-- HEADER -->
+
     <div class="header">
-        <h1>🧠 MindCare AI</h1>
-<p class="subtitle" id="welcome-text">
-    Your Mental Wellness Companion
-</p>
-        <div class="header-buttons">
 
-    <button class="clear-btn" onclick="clearChat()">
-        🧹 Clear Chat
-    </button>
+        <h1>🌿 MindCare AI</h1>
 
-    <button class="delete-btn" onclick="deleteHistory()">
-        🗑️ Delete History
-    </button>
-
-    <button class="logout-btn" onclick="logout()">
-        🚪 Logout
-    </button>
-
-</div>
-    </div>
-
-    <div id="chat-box">
-
-    <div class="welcome-message">
-        <h2>🧠 Welcome to MindCare AI</h2>
-
-        <p>
-            I'm here to listen. How are you feeling today?
+        <p class="subtitle" id="welcome-text">
+            Your Mental Wellness Companion
         </p>
 
-        <div class="mood-buttons">
-            <button onclick="selectMood('I am feeling happy today.')">😊 Happy</button>
-            <button onclick="selectMood('I am feeling sad today.')">😔 Sad</button>
-            <button onclick="selectMood('I am feeling stressed today.')">😰 Stressed</button>
-            <button onclick="selectMood('I am feeling angry today.')">😡 Angry</button>
+        <div class="header-buttons">
+
+            <button class="clear-btn" onclick="clearChat()">
+                🧹 Clear Chat
+            </button>
+
+            <button class="delete-btn" onclick="deleteHistory()">
+                🗑️ Delete History
+            </button>
+
+            <button class="logout-btn" onclick="logout()">
+                🚪 Logout
+            </button>
+
         </div>
+
     </div>
 
-</div>
+    <!-- CHAT AREA -->
+
+    <div id="chat-box" role="log" aria-live="polite">
+
+        <div class="welcome-message">
+
+            <h2>🌱 Welcome to MindCare AI</h2>
+
+            <p>
+                A little space for your peace of mind.
+                <br>
+                How are you feeling today?
+            </p>
+
+            <div class="mood-buttons">
+
+                <button onclick="selectMood('I am feeling happy today.')">
+                    😊 Happy
+                </button>
+
+                <button onclick="selectMood('I am feeling sad today.')">
+                    😔 Sad
+                </button>
+
+                <button onclick="selectMood('I am feeling stressed today.')">
+                    😰 Stressed
+                </button>
+
+                <button onclick="selectMood('I am feeling angry today.')">
+                    😡 Angry
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MESSAGE INPUT -->
 
     <div class="input-area">
+
         <input
             type="text"
             id="message"
-            placeholder="Type your message..."
+            placeholder="Share what's on your mind..."
+            aria-label="Your message"
+            autocomplete="off"
         >
 
         <button onclick="sendMessage()">
-            Send
+            Send ➤
         </button>
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <div style="
+        text-align: center;
+        padding: 8px;
+        font-size: 10px;
+        color: #647c74;
+        background: white;
+    ">
+        🌿 AI wellness support, not professional medical care.
     </div>
 
 </div>
 
 <script>
 
-if(!localStorage.getItem("token")){
-    alert("Please login first");
-    window.location.href = "login.html";
-}
+    const userName = localStorage.getItem("name");
 
-</script>
-<script>
+    if (userName && userName !== "undefined") {
 
-if(!localStorage.getItem("token")){
-    alert("Please login first");
-    window.location.href = "login.html";
-}
+        document.getElementById("welcome-text").textContent =
+            `Welcome back, ${userName}! 👋`;
 
-</script>
-
-<script>
-
-const userName = localStorage.getItem("name");
-
-if(userName){
-
-    document.getElementById("welcome-text").innerText =
-        `Welcome back, ${userName}! 👋`;
-
-}
+    }
 
 </script>
 

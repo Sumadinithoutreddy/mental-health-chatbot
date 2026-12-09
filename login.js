@@ -1,36 +1,55 @@
 async function login() {
 
-    const email = document.getElementById("email").value;
+    const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
-    const response = await fetch(
-        "http://127.0.0.1:8000/auth/login",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email: email,
-                password: password
-            })
+    if (!email || !password) {
+        alert("Please enter email and password");
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:8000/auth/login",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert("Invalid Email or Password");
+            return;
         }
-    );
 
-    const data = await response.json();
-    console.log("LOGIN RESPONSE:", data);
+        const token = data.access_token || data.token;
 
-    if(response.ok){
+        if (typeof token !== "string" || !token.trim()) {
+            alert("Login failed: No valid token received");
+            return;
+        }
 
-        localStorage.setItem("token", data.token);
-localStorage.setItem("email", email);
-localStorage.setItem("name", data.name);
+        localStorage.setItem("token", token);
+        localStorage.setItem("email", email);
+        localStorage.setItem("name", data.name || email);
 
         alert("Login Successful");
 
         window.location.href = "index.html";
-    }
-    else{
-        alert("Invalid Email or Password");
+
+    } catch (error) {
+
+        console.error("Login error:", error);
+
+        alert("Unable to connect to the server");
     }
 }
