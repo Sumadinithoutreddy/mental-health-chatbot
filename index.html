@@ -9,6 +9,14 @@
 
     <title>MindCare AI - Your Wellness Companion</title>
 
+    <!-- Restore saved theme -->
+    <script>
+        document.documentElement.setAttribute(
+            "data-theme",
+            localStorage.getItem("theme") === "dark" ? "dark" : "light"
+        );
+    </script>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -27,6 +35,19 @@
     <!-- HEADER -->
 
     <div class="header">
+
+        <!-- Dark Mode Toggle -->
+
+        <button
+            id="theme-toggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Toggle dark mode"
+            aria-pressed="false"
+            title="Toggle dark mode"
+            onclick="toggleTheme()">
+            🌙
+        </button>
 
         <h1>🌿 MindCare AI</h1>
 
@@ -110,13 +131,7 @@
 
     <!-- FOOTER -->
 
-    <div style="
-        text-align: center;
-        padding: 8px;
-        font-size: 10px;
-        color: #647c74;
-        background: white;
-    ">
+    <div class="wellness-footer">
         🌿 AI wellness support, not professional medical care.
     </div>
 

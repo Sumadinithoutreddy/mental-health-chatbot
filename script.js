@@ -19,6 +19,79 @@ messageInput.maxLength = MAX_MESSAGE_LENGTH;
 
 
 // ===============================
+// DARK MODE
+// ===============================
+
+function applyTheme(theme) {
+
+    const selectedTheme =
+        theme === "dark" ? "dark" : "light";
+
+    document.documentElement.setAttribute(
+        "data-theme",
+        selectedTheme
+    );
+
+    localStorage.setItem("theme", selectedTheme);
+
+    const themeButton =
+        document.getElementById("theme-toggle");
+
+    if (themeButton) {
+
+        const isDark = selectedTheme === "dark";
+
+        themeButton.textContent =
+            isDark ? "☀️" : "🌙";
+
+        themeButton.title =
+            isDark
+                ? "Switch to Light Mode"
+                : "Switch to Dark Mode";
+
+        themeButton.setAttribute(
+            "aria-label",
+            "Toggle dark mode"
+        );
+
+        themeButton.setAttribute(
+            "aria-pressed",
+            String(isDark)
+        );
+    }
+}
+
+
+// ===============================
+// TOGGLE THEME
+// ===============================
+
+function toggleTheme() {
+
+    const currentTheme =
+        document.documentElement.getAttribute("data-theme");
+
+    const newTheme =
+        currentTheme === "dark" ? "light" : "dark";
+
+    applyTheme(newTheme);
+}
+
+
+// ===============================
+// RESTORE SAVED THEME
+// ===============================
+
+function initializeTheme() {
+
+    const savedTheme =
+        localStorage.getItem("theme") || "light";
+
+    applyTheme(savedTheme);
+}
+
+
+// ===============================
 // GET CURRENT TIME
 // ===============================
 
@@ -305,6 +378,8 @@ function logout() {
 
     localStorage.removeItem("name");
 
+    // Keep the saved theme after logout
+
     window.location.replace("login.html");
 }
 
@@ -533,7 +608,9 @@ async function deleteHistory() {
 
 
 // ===============================
-// LOAD HISTORY WHEN PAGE OPENS
+// INITIALIZE PAGE
 // ===============================
+
+initializeTheme();
 
 loadChatHistory();

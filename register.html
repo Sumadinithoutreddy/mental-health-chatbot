@@ -9,6 +9,17 @@
 
     <title>Sign Up - MindCare AI</title>
 
+    <!-- Restore saved theme -->
+
+    <script>
+        document.documentElement.setAttribute(
+            "data-theme",
+            localStorage.getItem("theme") === "dark"
+                ? "dark"
+                : "light"
+        );
+    </script>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -16,19 +27,36 @@
 
 <div class="container">
 
+    <!-- DARK MODE TOGGLE -->
+
+    <button
+        id="theme-toggle"
+        class="theme-toggle"
+        type="button"
+        aria-label="Toggle dark mode"
+        aria-pressed="false"
+        title="Toggle dark mode"
+        onclick="toggleTheme()">
+        🌙
+    </button>
+
+    <!-- TITLE -->
+
     <h1>🌿 MindCare AI</h1>
 
-    <p style="color:#647c74; font-size:13px;">
+    <p style="color:var(--secondary-text); font-size:13px;">
         Your Mental Wellness Companion
     </p>
 
-    <hr style="border:0; border-top:1px solid #e0ebe5;">
+    <hr style="border:0; border-top:1px solid var(--divider-color);">
 
     <h2>Create Account</h2>
 
-    <p style="color:#647c74; font-size:14px;">
+    <p style="color:var(--secondary-text); font-size:14px;">
         Begin your journey towards mental wellness.
     </p>
+
+    <!-- REGISTRATION INPUTS -->
 
     <input
         type="text"
@@ -61,20 +89,77 @@
         Create Account
     </button>
 
+    <!-- LOGIN LINK -->
+
     <p style="font-size:13px;">
         Already have an account?
         <a href="login.html">Login</a>
     </p>
 
-    <p style="color:#647c74; font-size:12px;">
+    <p style="color:var(--secondary-text); font-size:12px;">
         Every small step matters. 🌱
     </p>
+
+    <!-- PRIVACY NOTICE -->
+
     <p style="text-align:center; margin-top:15px; font-size:13px;">
-    <a href="privacy.html" style="color:#168579;">
-        Privacy Notice
-    </a>
-</p>
+        <a href="privacy.html">
+            Privacy Notice
+        </a>
+    </p>
+
 </div>
+
+<!-- DARK MODE SCRIPT -->
+
+<script>
+
+    function applyTheme(theme) {
+
+        const selectedTheme =
+            theme === "dark" ? "dark" : "light";
+
+        document.documentElement.setAttribute(
+            "data-theme",
+            selectedTheme
+        );
+
+        localStorage.setItem("theme", selectedTheme);
+
+        const themeButton =
+            document.getElementById("theme-toggle");
+
+        const isDark = selectedTheme === "dark";
+
+        themeButton.textContent =
+            isDark ? "☀️" : "🌙";
+
+        themeButton.title =
+            isDark
+                ? "Switch to Light Mode"
+                : "Switch to Dark Mode";
+
+        themeButton.setAttribute(
+            "aria-pressed",
+            String(isDark)
+        );
+    }
+
+    function toggleTheme() {
+
+        const currentTheme =
+            document.documentElement.getAttribute("data-theme");
+
+        applyTheme(
+            currentTheme === "dark" ? "light" : "dark"
+        );
+    }
+
+    applyTheme(
+        localStorage.getItem("theme") || "light"
+    );
+
+</script>
 
 <script src="auth.js"></script>
 
