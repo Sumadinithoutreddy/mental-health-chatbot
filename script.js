@@ -577,7 +577,7 @@ async function sendMessage() {
     isBusy = true;
 
     const sendButton =
-        document.querySelector(".input-area button");
+        document.getElementById("send-btn");
 
     sendButton.disabled = true;
 
@@ -933,3 +933,516 @@ initializeTheme();
 applyLanguage();
 
 loadChatHistory();
+// Voice privacy translations
+
+translations.en.voicePrivacy =
+    "🎙️ Voice input may use your browser's online speech recognition service. Review the recognized text before sending.";
+
+translations.te.voicePrivacy =
+    "🎙️ వాయిస్ ఇన్‌పుట్ కోసం బ్రౌజర్ ఆన్‌లైన్ స్పీచ్ రికగ్నిషన్ సేవను ఉపయోగించవచ్చు. పంపే ముందు సందేశాన్ని పరిశీలించండి.";
+
+translations.hi.voicePrivacy =
+    "🎙️ वॉइस इनपुट के लिए ब्राउज़र की ऑनलाइन स्पीच रिकग्निशन सेवा का उपयोग हो सकता है। भेजने से पहले संदेश की जाँच करें.";
+
+applyLanguage();
+
+// ===============================
+// VOICE INPUT TRANSLATIONS
+// ===============================
+
+Object.assign(translations.en, {
+    voiceStart: "Start voice input",
+    voiceStop: "Stop voice input",
+    voiceListening: "🎙️ Listening... Speak now.",
+    voiceSuccess: "Voice captured. Review before sending.",
+    voiceUnsupported: "Voice input is not supported in this browser.",
+    voicePermission: "Please allow microphone permission.",
+    voiceNoSpeech: "No speech detected. Try again.",
+    voiceError: "Voice recognition failed. Try again.",
+    voiceStopped: "Voice input stopped."
+});
+
+Object.assign(translations.te, {
+    voiceStart: "వాయిస్ ఇన్‌పుట్ ప్రారంభించండి",
+    voiceStop: "వాయిస్ ఇన్‌పుట్ ఆపండి",
+    voiceListening: "🎙️ వింటున్నాను... మాట్లాడండి.",
+    voiceSuccess: "మీ సందేశం సిద్ధంగా ఉంది. పంపే ముందు పరిశీలించండి.",
+    voiceUnsupported: "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు.",
+    voicePermission: "మైక్రోఫోన్ అనుమతి ఇవ్వండి.",
+    voiceNoSpeech: "మాటలు గుర్తించబడలేదు. మళ్లీ ప్రయత్నించండి.",
+    voiceError: "వాయిస్ గుర్తింపు విఫలమైంది.",
+    voiceStopped: "వాయిస్ ఇన్‌పుట్ ఆపబడింది."
+});
+
+Object.assign(translations.hi, {
+    voiceStart: "वॉइस इनपुट शुरू करें",
+    voiceStop: "वॉइस इनपुट बंद करें",
+    voiceListening: "🎙️ सुन रहा हूँ... बोलिए।",
+    voiceSuccess: "संदेश तैयार है। भेजने से पहले जाँच करें।",
+    voiceUnsupported: "इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है।",
+    voicePermission: "कृपया माइक्रोफ़ोन की अनुमति दें।",
+    voiceNoSpeech: "कोई आवाज़ नहीं मिली। फिर प्रयास करें।",
+    voiceError: "वॉइस पहचान विफल रही।",
+    voiceStopped: "वॉइस इनपुट बंद हो गया।"
+});
+
+
+// ===============================
+// VOICE INPUT CONFIGURATION
+// ===============================
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+const micButton =
+    document.getElementById("mic-btn");
+
+const voiceStatus =
+    document.getElementById("voice-status");
+
+const voiceSendButton =
+    document.getElementById("send-btn");
+
+const speechLanguages = {
+    en: "en-IN",
+    te: "te-IN",
+    hi: "hi-IN"
+};
+
+let recognition = null;
+let isRecording = false;
+let voiceTimer = null;
+let voiceStatusKey = "";
+
+
+// ===============================
+// DISPLAY VOICE STATUS
+// ===============================
+
+function setVoiceStatus(key, type = "") {
+
+    voiceStatusKey = key;
+
+    voiceStatus.textContent =
+        key ? t(key) : "";
+
+    voiceStatus.className =
+        "voice-status" + (type ? " " + type : "");
+}
+
+
+// ===============================
+// UPDATE MICROPHONE BUTTON
+// ===============================
+
+function updateVoiceButton() {
+
+    micButton.disabled = !SpeechRecognition;
+
+    micButton.textContent =
+        isRecording ? "⏹️" : "🎙️";
+
+    micButton.classList.toggle(
+        "recording",
+        isRecording
+    );
+
+    micButton.title =
+        t(isRecording ? "voiceStop" : "voiceStart");
+
+    micButton.setAttribute(
+        "aria-label",
+        micButton.title
+    );
+
+    micButton.setAttribute(
+        "aria-pressed",
+        String(isRecording)
+    );
+}
+
+
+// ===============================
+// RESET VOICE INPUT
+// ===============================
+
+function resetVoiceInput() {
+
+    clearTimeout(voiceTimer);
+
+    voiceTimer = null;
+    recognition = null;
+    isRecording = false;
+
+    messageInput.readOnly = false;
+
+    voiceSendButton.disabled = isBusy;
+
+    updateVoiceButton();
+}
+
+
+// ===============================
+// START AND STOP VOICE INPUT
+// ===============================
+
+function toggleVoiceInput() {
+
+    if (!SpeechRecognition) {
+
+        setVoiceStatus(
+            "voiceUnsupported",
+            "error"
+        );
+
+        return;
+    }
+
+    if (isRecording && recognition) {
+
+        cancelVoiceInput();
+
+        return;
+    }
+
+    if (isBusy) {
+
+        alert(t("wait"));
+
+        return;
+    }
+
+    startVoiceInput();
+}
+
+
+// ===============================
+// START SPEECH RECOGNITION
+// ===============================
+
+function startVoiceInput() {
+
+    if (isRecording || isBusy) {
+        return;
+    }
+
+    const existingText =
+        messageInput.value.trim();
+
+    let speechCaptured = false;
+    let errorOccurred = false;
+
+    try {
+
+        const session = new SpeechRecognition();
+
+        recognition = session;
+
+        session.lang =
+            speechLanguages[currentLanguage] || "en-IN";
+
+        session.continuous = false;
+        session.interimResults = false;
+        session.maxAlternatives = 1;
+
+        isRecording = true;
+
+        messageInput.readOnly = true;
+        voiceSendButton.disabled = true;
+
+        updateVoiceButton();
+
+        setVoiceStatus(
+            "voiceListening",
+            "listening"
+        );
+
+
+        // Receive recognized speech
+
+        session.onresult = function (event) {
+
+            if (recognition !== session) {
+                return;
+            }
+
+            const transcript =
+                Array.from(event.results)
+                    .filter(result => result.isFinal)
+                    .map(result => result[0].transcript)
+                    .join(" ")
+                    .trim();
+
+            if (!transcript) {
+                return;
+            }
+
+            messageInput.value =
+                [existingText, transcript]
+                    .filter(Boolean)
+                    .join(" ")
+                    .slice(0, MAX_MESSAGE_LENGTH);
+
+            speechCaptured = true;
+        };
+
+
+        // Handle microphone errors
+
+        session.onerror = function (event) {
+            if (recognition !== session) {
+                return;
+            }
+
+            errorOccurred = true;
+
+            if (
+                event.error === "not-allowed" ||
+                event.error === "service-not-allowed"
+            ) {
+
+                setVoiceStatus(
+                    "voicePermission",
+                    "error"
+                );
+
+            } else if (event.error === "no-speech") {
+
+                setVoiceStatus(
+                    "voiceNoSpeech",
+                    "error"
+                );
+
+            } else {
+
+                setVoiceStatus(
+                    "voiceError",
+                    "error"
+                );
+            }
+
+            resetVoiceInput();
+
+            try {
+                session.abort();
+            } catch (error) {
+                // Session already ended
+            }
+        };
+
+
+        // Recognition completed
+
+        session.onend = function () {
+
+            if (recognition !== session) {
+                return;
+            }
+
+            resetVoiceInput();
+
+            if (!errorOccurred) {
+
+                setVoiceStatus(
+                    speechCaptured
+                        ? "voiceSuccess"
+                        : "voiceNoSpeech",
+
+                    speechCaptured
+                        ? "success"
+                        : "error"
+                );
+            }
+
+            messageInput.focus();
+        };
+
+
+        session.start();
+
+
+        // Stop after 30 seconds
+
+        voiceTimer = setTimeout(function () {
+
+            if (recognition === session) {
+                cancelVoiceInput();
+            }
+
+        }, 30000);
+
+    } catch (error) {
+
+        resetVoiceInput();
+
+        setVoiceStatus(
+            "voiceError",
+            "error"
+        );
+    }
+}
+
+
+// ===============================
+// CANCEL VOICE INPUT
+// ===============================
+
+function cancelVoiceInput() {
+
+    if (!recognition) {
+        return;
+    }
+
+    const session = recognition;
+
+    resetVoiceInput();
+
+    try {
+
+        session.abort();
+
+    } catch (error) {
+        // Recognition already stopped
+    }
+
+    setVoiceStatus("voiceStopped");
+}
+
+
+// ===============================
+// LANGUAGE CHANGE
+// ===============================
+
+const previousChangeLanguage = changeLanguage;
+
+changeLanguage = function (language) {
+
+    cancelVoiceInput();
+
+    previousChangeLanguage(language);
+
+    updateVoiceButton();
+
+    if (voiceStatusKey) {
+
+        voiceStatus.textContent =
+            t(voiceStatusKey);
+    }
+};
+
+
+// ===============================
+// PREVENT SENDING WHILE RECORDING
+// ===============================
+
+const previousSendMessage = sendMessage;
+
+sendMessage = async function () {
+
+    if (isRecording) {
+        return;
+    }
+
+    await previousSendMessage();
+
+    updateVoiceButton();
+};
+
+
+// ===============================
+// CANCEL RECORDING ON MOOD SELECTION
+// ===============================
+
+const previousSelectMood = selectMood;
+
+selectMood = function (mood) {
+
+    cancelVoiceInput();
+
+    previousSelectMood(mood);
+};
+
+
+// ===============================
+// CANCEL RECORDING ON CLEAR CHAT
+// ===============================
+
+const previousClearChat = clearChat;
+
+clearChat = function () {
+
+    cancelVoiceInput();
+
+    previousClearChat();
+};
+
+
+// ===============================
+// CANCEL RECORDING ON DELETE HISTORY
+// ===============================
+
+const previousDeleteHistory = deleteHistory;
+
+deleteHistory = async function () {
+
+    cancelVoiceInput();
+
+    await previousDeleteHistory();
+};
+
+
+// ===============================
+// CANCEL RECORDING ON LOGOUT
+// ===============================
+
+const previousLogout = logout;
+
+logout = function () {
+
+    cancelVoiceInput();
+
+    previousLogout();
+};
+
+
+// ===============================
+// STOP WHEN LEAVING THE PAGE
+// ===============================
+
+window.addEventListener(
+    "pagehide",
+    cancelVoiceInput
+);
+
+document.addEventListener(
+    "visibilitychange",
+    function () {
+
+        if (document.hidden) {
+            cancelVoiceInput();
+        }
+    }
+);
+
+
+// ===============================
+// INITIALIZE VOICE INPUT
+// ===============================
+
+function initializeVoiceInput() {
+
+    applyLanguage();
+
+    updateVoiceButton();
+
+    if (!SpeechRecognition) {
+
+        setVoiceStatus(
+            "voiceUnsupported",
+            "error"
+        );
+    }
+}
+
+initializeVoiceInput();

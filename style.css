@@ -925,4 +925,135 @@ select:focus-visible {
 
         scroll-behavior: auto !important;
     }
+}/* Voice privacy notice */
+
+.voice-privacy {
+    padding: 6px 14px;
+    background: var(--container-bg);
+    color: var(--secondary-text);
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.5;
+    flex-shrink: 0;
+}
+/* Microphone button */
+
+.input-area {
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.input-area .mic-btn {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    padding: 0;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bot-bg);
+    color: var(--primary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    font-size: 22px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.input-area .mic-btn:hover:not(:disabled) {
+    background: var(--mood-hover);
+    transform: scale(1.05);
+}
+
+/* Recording animation */
+
+.input-area .mic-btn.recording {
+    background: #c62828;
+    color: white;
+    border-color: #c62828;
+    animation: micPulse 1.5s infinite;
+}
+
+@keyframes micPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(198,40,40,0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 9px rgba(198,40,40,0);
+    }
+}
+
+/* Voice status */
+
+.voice-status {
+    padding: 6px 14px;
+    background: var(--bot-bg);
+    color: var(--primary);
+    font-size: 12px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.voice-status:empty {
+    display: none;
+}
+
+.voice-status.listening,
+.voice-status.error {
+    color: #b91c1c;
+}
+
+html[data-theme="dark"] .voice-status.listening,
+html[data-theme="dark"] .voice-status.error {
+    color: #fca5a5;
+}
+
+/* Send button */
+
+.input-area .send-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Chat container */
+
+.container:has(#chat-box) {
+    height: 85vh;
+    max-height: 760px;
+}
+
+/* Mobile support */
+
+@media (max-width: 600px) {
+    .container:has(#chat-box) {
+        height: 92dvh;
+        max-height: none;
+    }
+
+    .input-area {
+        gap: 6px;
+        padding: 10px;
+    }
+
+    .input-area .mic-btn {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        font-size: 20px;
+    }
+
+    .input-area .send-btn {
+        padding: 12px 10px;
+        font-size: 12px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .input-area .mic-btn.recording {
+        animation: none;
+    }
 }

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -101,6 +102,7 @@
         <div class="header-buttons">
 
             <button
+                type="button"
                 class="clear-btn"
                 onclick="clearChat()"
                 data-i18n="clearChat">
@@ -108,6 +110,7 @@
             </button>
 
             <button
+                type="button"
                 class="delete-btn"
                 onclick="deleteHistory()"
                 data-i18n="deleteHistory">
@@ -115,6 +118,7 @@
             </button>
 
             <button
+                type="button"
                 class="logout-btn"
                 onclick="logout()"
                 data-i18n="logout">
@@ -154,24 +158,28 @@
             <div class="mood-buttons">
 
                 <button
+                    type="button"
                     onclick="selectMood('I am feeling happy today.')"
                     data-i18n="happy">
                     😊 Happy
                 </button>
 
                 <button
+                    type="button"
                     onclick="selectMood('I am feeling sad today.')"
                     data-i18n="sad">
                     😔 Sad
                 </button>
 
                 <button
+                    type="button"
                     onclick="selectMood('I am feeling stressed today.')"
                     data-i18n="stressed">
                     😰 Stressed
                 </button>
 
                 <button
+                    type="button"
                     onclick="selectMood('I am feeling angry today.')"
                     data-i18n="angry">
                     😡 Angry
@@ -182,6 +190,18 @@
         </div>
 
     </div>
+
+
+    <!-- VOICE RECOGNITION STATUS -->
+
+    <div
+        id="voice-status"
+        class="voice-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true">
+    </div>
+
 
     <!-- MESSAGE INPUT -->
 
@@ -197,13 +217,46 @@
             maxlength="2000"
         >
 
+        <!-- SEND BUTTON -->
+
         <button
+            id="send-btn"
+            class="send-btn"
+            type="button"
             onclick="sendMessage()"
             data-i18n="send">
             Send ➤
         </button>
 
+
+        <!-- MICROPHONE BUTTON -->
+
+        <button
+            id="mic-btn"
+            class="mic-btn"
+            type="button"
+            aria-label="Start voice input"
+            aria-pressed="false"
+            title="Start voice input"
+            onclick="toggleVoiceInput()"
+            disabled>
+            🎙️
+        </button>
+
     </div>
+
+
+    <!-- VOICE PRIVACY NOTICE -->
+
+    <div class="voice-privacy"
+         data-i18n="voicePrivacy">
+
+        Voice input may use your browser's online speech
+        recognition service. Review the recognized text
+        before sending.
+
+    </div>
+
 
     <!-- FOOTER -->
 
