@@ -64,6 +64,8 @@ def analyze_chat(
 
     message = chat.message.strip()
 
+    language = chat.language
+
     if not message or len(message) > 2000:
 
         raise HTTPException(
@@ -72,15 +74,25 @@ def analyze_chat(
         )
 
     # Rate limiting
+
     check_rate_limit(
         key=f"chat:{email}",
         limit=10,
         window=60
     )
 
+    # Detect emotion
+
     emotion = detect_emotion(message)
 
-    ai_reply = get_ai_response(message)
+    # Generate multilingual AI response
+
+    ai_reply = get_ai_response(
+        message,
+        language
+    )
+
+    # Save conversation
 
     try:
 
@@ -88,7 +100,8 @@ def analyze_chat(
             "email": email,
             "message": message,
             "emotion": emotion,
-            "reply": ai_reply
+            "reply": ai_reply,
+            "language": language
         })
 
     except Exception:
@@ -101,8 +114,10 @@ def analyze_chat(
     return {
         "message": message,
         "emotion": emotion,
-        "reply": ai_reply
+        "reply": ai_reply,
+        "language": language
     }
+
 
 # ===============================
 # GET CHAT HISTORY
@@ -121,11 +136,21 @@ def get_chat_history(
                 "_id": 0,
                 "message": 1,
                 "emotion": 1,
-                "reply": 1
+                "reply": 1,
+                "language": 1
             }
         ).sort("_id", -1)
 
-        return list(chats)
+        history = list(chats)
+
+        # Support older conversations
+
+        for chat in history:
+
+            if "language" not in chat:
+                chat["language"] = "en"
+
+        return history
 
     except Exception:
 

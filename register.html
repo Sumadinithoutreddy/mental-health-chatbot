@@ -9,7 +9,7 @@
 
     <title>Sign Up - MindCare AI</title>
 
-    <!-- Restore saved theme -->
+    <!-- RESTORE THEME AND LANGUAGE -->
 
     <script>
         document.documentElement.setAttribute(
@@ -18,6 +18,14 @@
                 ? "dark"
                 : "light"
         );
+
+        const savedLanguage =
+            localStorage.getItem("language") || "en";
+
+        document.documentElement.lang =
+            ["en", "te", "hi"].includes(savedLanguage)
+                ? savedLanguage
+                : "en";
     </script>
 
     <link rel="stylesheet" href="style.css">
@@ -35,24 +43,48 @@
         type="button"
         aria-label="Toggle dark mode"
         aria-pressed="false"
-        title="Toggle dark mode"
         onclick="toggleTheme()">
         🌙
     </button>
 
-    <!-- TITLE -->
-
     <h1>🌿 MindCare AI</h1>
 
-    <p style="color:var(--secondary-text); font-size:13px;">
+    <p style="color:var(--secondary-text); font-size:13px;"
+       data-i18n="subtitle">
         Your Mental Wellness Companion
     </p>
 
+    <!-- LANGUAGE SELECTOR -->
+
+    <div class="language-selector">
+
+        <label for="language-select"
+               data-i18n="language">
+            🌐 Language
+        </label>
+
+        <select
+            id="language-select"
+            onchange="changeLanguage(this.value)">
+
+            <option value="en">English</option>
+
+            <option value="te">తెలుగు</option>
+
+            <option value="hi">हिन्दी</option>
+
+        </select>
+
+    </div>
+
     <hr style="border:0; border-top:1px solid var(--divider-color);">
 
-    <h2>Create Account</h2>
+    <h2 data-i18n="createAccount">
+        Create Account
+    </h2>
 
-    <p style="color:var(--secondary-text); font-size:14px;">
+    <p style="color:var(--secondary-text); font-size:14px;"
+       data-i18n="description">
         Begin your journey towards mental wellness.
     </p>
 
@@ -62,6 +94,7 @@
         type="text"
         id="name"
         placeholder="Enter your full name"
+        data-i18n-placeholder="name"
         aria-label="Full name"
         autocomplete="name"
         required
@@ -71,6 +104,7 @@
         type="email"
         id="email"
         placeholder="Enter your email"
+        data-i18n-placeholder="email"
         aria-label="Email"
         autocomplete="email"
         required
@@ -80,84 +114,261 @@
         type="password"
         id="password"
         placeholder="Create your password"
+        data-i18n-placeholder="password"
         aria-label="Password"
         autocomplete="new-password"
         required
     >
 
-    <button onclick="register()">
+    <button
+        onclick="register()"
+        data-i18n="createAccount">
         Create Account
     </button>
 
     <!-- LOGIN LINK -->
 
     <p style="font-size:13px;">
-        Already have an account?
-        <a href="login.html">Login</a>
+
+        <span data-i18n="alreadyAccount">
+            Already have an account?
+        </span>
+
+        <a href="login.html"
+           data-i18n="login">
+            Login
+        </a>
+
     </p>
 
-    <p style="color:var(--secondary-text); font-size:12px;">
+    <p style="color:var(--secondary-text); font-size:12px;"
+       data-i18n="footer">
         Every small step matters. 🌱
     </p>
 
     <!-- PRIVACY NOTICE -->
 
     <p style="text-align:center; margin-top:15px; font-size:13px;">
-        <a href="privacy.html">
+
+        <a href="privacy.html"
+           data-i18n="privacy">
             Privacy Notice
         </a>
+
     </p>
 
 </div>
 
-<!-- DARK MODE SCRIPT -->
-
 <script>
 
-    function applyTheme(theme) {
+// ===============================
+// LANGUAGE TRANSLATIONS
+// ===============================
 
-        const selectedTheme =
-            theme === "dark" ? "dark" : "light";
+const registerTranslations = {
 
-        document.documentElement.setAttribute(
-            "data-theme",
-            selectedTheme
-        );
+    en: {
+        language: "🌐 Language",
+        subtitle: "Your Mental Wellness Companion",
+        createAccount: "Create Account",
+        description: "Begin your journey towards mental wellness.",
+        name: "Enter your full name",
+        email: "Enter your email",
+        password: "Create your password",
+        alreadyAccount: "Already have an account?",
+        login: "Login",
+        footer: "Every small step matters. 🌱",
+        privacy: "Privacy Notice",
+        lightMode: "Switch to Light Mode",
+        darkMode: "Switch to Dark Mode",
+        themeToggle: "Toggle dark mode"
+    },
 
-        localStorage.setItem("theme", selectedTheme);
+    te: {
+        language: "🌐 భాష",
+        subtitle: "మీ మానసిక ఆరోగ్య సహచరి",
+        createAccount: "ఖాతా సృష్టించండి",
+        description: "మానసిక ఆరోగ్యం వైపు మీ ప్రయాణాన్ని ప్రారంభించండి.",
+        name: "మీ పూర్తి పేరు నమోదు చేయండి",
+        email: "మీ ఇమెయిల్ నమోదు చేయండి",
+        password: "మీ పాస్‌వర్డ్ సృష్టించండి",
+        alreadyAccount: "మీకు ఇప్పటికే ఖాతా ఉందా?",
+        login: "లాగిన్",
+        footer: "ప్రతి చిన్న అడుగు ముఖ్యమైనదే. 🌱",
+        privacy: "గోప్యతా ప్రకటన",
+        lightMode: "లైట్ మోడ్‌కు మారండి",
+        darkMode: "డార్క్ మోడ్‌కు మారండి",
+        themeToggle: "డార్క్ మోడ్ మార్చండి"
+    },
 
-        const themeButton =
-            document.getElementById("theme-toggle");
+    hi: {
+        language: "🌐 भाषा",
+        subtitle: "आपका मानसिक स्वास्थ्य साथी",
+        createAccount: "खाता बनाएँ",
+        description: "मानसिक स्वास्थ्य की ओर अपनी यात्रा शुरू करें।",
+        name: "अपना पूरा नाम दर्ज करें",
+        email: "अपना ईमेल दर्ज करें",
+        password: "अपना पासवर्ड बनाएँ",
+        alreadyAccount: "क्या आपका पहले से खाता है?",
+        login: "लॉगिन",
+        footer: "हर छोटा कदम महत्वपूर्ण है। 🌱",
+        privacy: "गोपनीयता सूचना",
+        lightMode: "लाइट मोड पर जाएँ",
+        darkMode: "डार्क मोड पर जाएँ",
+        themeToggle: "डार्क मोड बदलें"
+    }
+};
 
-        const isDark = selectedTheme === "dark";
 
-        themeButton.textContent =
-            isDark ? "☀️" : "🌙";
+// ===============================
+// CURRENT LANGUAGE
+// ===============================
 
-        themeButton.title =
-            isDark
-                ? "Switch to Light Mode"
-                : "Switch to Dark Mode";
+let currentLanguage =
+    localStorage.getItem("language") || "en";
 
-        themeButton.setAttribute(
-            "aria-pressed",
-            String(isDark)
-        );
+if (!["en", "te", "hi"].includes(currentLanguage)) {
+
+    currentLanguage = "en";
+}
+
+function t(key) {
+
+    return registerTranslations[currentLanguage][key]
+        || registerTranslations.en[key]
+        || key;
+}
+
+
+// ===============================
+// APPLY LANGUAGE
+// ===============================
+
+function applyLanguage() {
+
+    document.documentElement.lang = currentLanguage;
+
+    localStorage.setItem(
+        "language",
+        currentLanguage
+    );
+
+    document.getElementById("language-select").value =
+        currentLanguage;
+
+    document.querySelectorAll("[data-i18n]")
+        .forEach(function (element) {
+
+            element.textContent =
+                t(element.dataset.i18n);
+        });
+
+    document.querySelectorAll("[data-i18n-placeholder]")
+        .forEach(function (element) {
+
+            const translatedText =
+                t(element.dataset.i18nPlaceholder);
+
+            element.placeholder = translatedText;
+
+            element.setAttribute(
+                "aria-label",
+                translatedText
+            );
+        });
+
+    document.title =
+        t("createAccount") + " - MindCare AI";
+
+    updateThemeButton();
+}
+
+
+// ===============================
+// CHANGE LANGUAGE
+// ===============================
+
+function changeLanguage(language) {
+
+    if (!["en", "te", "hi"].includes(language)) {
+
+        return;
     }
 
-    function toggleTheme() {
+    currentLanguage = language;
 
-        const currentTheme =
-            document.documentElement.getAttribute("data-theme");
+    applyLanguage();
+}
 
-        applyTheme(
-            currentTheme === "dark" ? "light" : "dark"
-        );
-    }
+
+// ===============================
+// DARK MODE
+// ===============================
+
+function updateThemeButton() {
+
+    const themeButton =
+        document.getElementById("theme-toggle");
+
+    const isDark =
+        document.documentElement.getAttribute("data-theme")
+        === "dark";
+
+    themeButton.textContent =
+        isDark ? "☀️" : "🌙";
+
+    themeButton.title =
+        isDark ? t("lightMode") : t("darkMode");
+
+    themeButton.setAttribute(
+        "aria-label",
+        t("themeToggle")
+    );
+
+    themeButton.setAttribute(
+        "aria-pressed",
+        String(isDark)
+    );
+}
+
+function applyTheme(theme) {
+
+    const selectedTheme =
+        theme === "dark" ? "dark" : "light";
+
+    document.documentElement.setAttribute(
+        "data-theme",
+        selectedTheme
+    );
+
+    localStorage.setItem(
+        "theme",
+        selectedTheme
+    );
+
+    updateThemeButton();
+}
+
+function toggleTheme() {
+
+    const currentTheme =
+        document.documentElement.getAttribute("data-theme");
 
     applyTheme(
-        localStorage.getItem("theme") || "light"
+        currentTheme === "dark" ? "light" : "dark"
     );
+}
+
+
+// ===============================
+// INITIALIZE PAGE
+// ===============================
+
+applyTheme(
+    localStorage.getItem("theme") || "light"
+);
+
+applyLanguage();
 
 </script>
 

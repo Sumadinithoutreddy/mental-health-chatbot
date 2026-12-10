@@ -9,12 +9,23 @@
 
     <title>MindCare AI - Your Wellness Companion</title>
 
-    <!-- Restore saved theme -->
+    <!-- RESTORE SAVED THEME AND LANGUAGE -->
+
     <script>
         document.documentElement.setAttribute(
             "data-theme",
-            localStorage.getItem("theme") === "dark" ? "dark" : "light"
+            localStorage.getItem("theme") === "dark"
+                ? "dark"
+                : "light"
         );
+
+        const savedLanguage =
+            localStorage.getItem("language") || "en";
+
+        document.documentElement.lang =
+            ["en", "te", "hi"].includes(savedLanguage)
+                ? savedLanguage
+                : "en";
     </script>
 
     <link rel="stylesheet" href="style.css">
@@ -36,7 +47,7 @@
 
     <div class="header">
 
-        <!-- Dark Mode Toggle -->
+        <!-- DARK MODE TOGGLE -->
 
         <button
             id="theme-toggle"
@@ -55,17 +66,58 @@
             Your Mental Wellness Companion
         </p>
 
+        <!-- LANGUAGE SELECTOR -->
+
+        <div class="language-selector">
+
+            <label for="language-select"
+                   data-i18n="language">
+                🌐 Language
+            </label>
+
+            <select
+                id="language-select"
+                aria-label="Select language"
+                onchange="changeLanguage(this.value)">
+
+                <option value="en">
+                    English
+                </option>
+
+                <option value="te">
+                    తెలుగు
+                </option>
+
+                <option value="hi">
+                    हिन्दी
+                </option>
+
+            </select>
+
+        </div>
+
+        <!-- HEADER BUTTONS -->
+
         <div class="header-buttons">
 
-            <button class="clear-btn" onclick="clearChat()">
+            <button
+                class="clear-btn"
+                onclick="clearChat()"
+                data-i18n="clearChat">
                 🧹 Clear Chat
             </button>
 
-            <button class="delete-btn" onclick="deleteHistory()">
+            <button
+                class="delete-btn"
+                onclick="deleteHistory()"
+                data-i18n="deleteHistory">
                 🗑️ Delete History
             </button>
 
-            <button class="logout-btn" onclick="logout()">
+            <button
+                class="logout-btn"
+                onclick="logout()"
+                data-i18n="logout">
                 🚪 Logout
             </button>
 
@@ -79,29 +131,49 @@
 
         <div class="welcome-message">
 
-            <h2>🌱 Welcome to MindCare AI</h2>
+            <h2 data-i18n="welcomeHeading">
+                🌱 Welcome to MindCare AI
+            </h2>
 
             <p>
-                A little space for your peace of mind.
+
+                <span data-i18n="welcomeDescription">
+                    A little space for your peace of mind.
+                </span>
+
                 <br>
-                How are you feeling today?
+
+                <span data-i18n="feelingQuestion">
+                    How are you feeling today?
+                </span>
+
             </p>
+
+            <!-- MOOD BUTTONS -->
 
             <div class="mood-buttons">
 
-                <button onclick="selectMood('I am feeling happy today.')">
+                <button
+                    onclick="selectMood('I am feeling happy today.')"
+                    data-i18n="happy">
                     😊 Happy
                 </button>
 
-                <button onclick="selectMood('I am feeling sad today.')">
+                <button
+                    onclick="selectMood('I am feeling sad today.')"
+                    data-i18n="sad">
                     😔 Sad
                 </button>
 
-                <button onclick="selectMood('I am feeling stressed today.')">
+                <button
+                    onclick="selectMood('I am feeling stressed today.')"
+                    data-i18n="stressed">
                     😰 Stressed
                 </button>
 
-                <button onclick="selectMood('I am feeling angry today.')">
+                <button
+                    onclick="selectMood('I am feeling angry today.')"
+                    data-i18n="angry">
                     😡 Angry
                 </button>
 
@@ -119,11 +191,15 @@
             type="text"
             id="message"
             placeholder="Share what's on your mind..."
+            data-i18n-placeholder="messagePlaceholder"
             aria-label="Your message"
             autocomplete="off"
+            maxlength="2000"
         >
 
-        <button onclick="sendMessage()">
+        <button
+            onclick="sendMessage()"
+            data-i18n="send">
             Send ➤
         </button>
 
@@ -131,8 +207,11 @@
 
     <!-- FOOTER -->
 
-    <div class="wellness-footer">
+    <div class="wellness-footer"
+         data-i18n="disclaimer">
+
         🌿 AI wellness support, not professional medical care.
+
     </div>
 
 </div>

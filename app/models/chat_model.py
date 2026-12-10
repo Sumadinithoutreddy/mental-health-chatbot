@@ -1,3 +1,4 @@
+from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -8,6 +9,15 @@ class ChatRequest(BaseModel):
         min_length=1,
         max_length=2000
     )
+
+    language: Literal["en", "te", "hi"] = Field(
+        default="en",
+        description="Selected response language"
+    )
+
+    # ===============================
+    # VALIDATE MESSAGE
+    # ===============================
 
     @field_validator("message", mode="before")
     @classmethod
